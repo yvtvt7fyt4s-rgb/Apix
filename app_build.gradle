@@ -1,0 +1,31 @@
+// APIX · модуль приложения
+plugins {
+    id 'com.android.application'
+    id 'com.chaquo.python'
+}
+android {
+    namespace 'com.apix.app'
+    compileSdk 34
+    defaultConfig {
+        applicationId "com.apix.app"
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+        // лимит зоны саморазвития: 28 Гб, вшит и в python/apix/selfdev_zone.py
+        buildConfigField "long", "SELFDEV_LIMIT_BYTES", "${28L * 1024 * 1024 * 1024}"
+    }
+    chaquopy {
+        sourceSets { python { srcDir "python" } }
+        pip { install "numpy" }
+    }
+    buildTypes { release { minifyEnabled false } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    kotlinOptions { jvmTarget = '17' }
+}
+dependencies {
+    implementation 'androidx.core:core-ktx:1.12.0'
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    // llama.cpp и whisper.cpp подключаются нативными библиотеками через jniLibs
+    // (бинарники кладутся в app/src/main/jniLibs согласно части 10)
+}

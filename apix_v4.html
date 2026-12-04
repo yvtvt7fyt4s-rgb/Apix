@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>APIX v4 · финальный интерфейс</title>
+<style>
+  html,body { margin:0; height:100%; background:#0b0e12; color:#e8ecf1;
+    font-family:system-ui,sans-serif; }
+  #palette { position:fixed; inset:auto 0 0 0; padding:14px; display:none;
+    background:#11161d; border-top:1px solid #232b36; }
+  #palette.open { display:block; }
+  input { width:100%; box-sizing:border-box; padding:12px; font-size:16px;
+    background:#0b0e12; color:#e8ecf1; border:1px solid #2a3441; border-radius:10px; }
+  #log { margin:0; padding:10px; font-size:13px; color:#8fa1b5; white-space:pre-wrap; }
+  h3 { margin:8px 10px; font-weight:500; }
+</style></head><body>
+<h3>APIX v4</h3>
+<div id="log">ожидание команды…</div>
+<button id="open" style="position:fixed;right:14px;bottom:14px;border-radius:50%;
+  width:56px;height:56px;background:#223; color:#8fd; font-size:24px; border:none;">◈</button>
+<div id="palette">
+  <input id="cmd" placeholder="скажи или напиши команду…">
+</div>
+<script src="apix_bridge.js"></script>
+<div style="padding:10px;color:#8fa1b5">палитра поверх любого экрана · журнал · статусы OK/DENIED/BLACKLISTED</div>
+<script>
+  document.getElementById("open").onclick = () =>
+    document.getElementById("palette").classList.toggle("open");
+  document.getElementById("cmd").addEventListener("change", e => {
+    const c = APIX.parse(e.target.value);
+    const r = APIX.route(c);
+    APIX.log({ cmd:c.type, status:r.status });
+    document.getElementById("log").textContent =
+      JSON.stringify(r, null, 1) + "\n" + APIX.journal.map(j => j.ts + " " + j.cmd).join("\n");
+    e.target.value = "";
+  });
+</script></body></html>
